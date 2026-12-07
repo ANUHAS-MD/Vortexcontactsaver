@@ -1,0 +1,42 @@
+
+name: Build Vortex Contact Saver APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Project
+        run: |
+          mkdir project
+          unzip -q VortexContactSaver_AndroidStudio_Project.zip -d project
+
+      - name: Build APK
+        run: |
+          cd project
+          GRADLE=$(find . -name gradlew -type f | head -1)
+          if [ -z "$GRADLE" ]; then
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
+          cd "$(dirname "$GRADLE")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VORTEX-CONTACT-SAVER-APK
+          path: project/**/build/outputs/apk/debug/*.apk
